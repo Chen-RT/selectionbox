@@ -1,0 +1,230 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SelectionBox 示例</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+            padding: 20px;
+            background: #f5f5f5;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+
+        h1 {
+            margin-bottom: 20px;
+            color: #333;
+        }
+
+        .selection-container {
+            width: 100%;
+            height: 600px;
+            border: 2px solid #ddd;
+            background: white;
+            position: relative;
+            overflow: auto;
+            margin-bottom: 20px;
+        }
+
+        .item {
+            position: absolute;
+            width: 120px;
+            height: 100px;
+            background-color: #e3f2fd;
+            border: 2px solid #2196f3;
+            border-radius: 8px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 14px;
+            cursor: default;
+            transition: all 0.2s;
+        }
+
+        .item.selected {
+            background-color: #ffeb3b;
+            border-color: #ff9800;
+            box-shadow: 0 0 10px rgba(255, 152, 0, 0.5);
+            transform: scale(1.05);
+        }
+
+        .item.conflict {
+            background-color: #ffcdd2;
+            border-color: #f44336;
+            box-shadow: 0 0 10px rgba(244, 67, 54, 0.5);
+        }
+
+        .selection-box {
+            position: absolute;
+            border: 2px solid #2196f3;
+            background-color: rgba(33, 150, 243, 0.1);
+            pointer-events: none;
+            z-index: 999999;
+            display: none;
+        }
+
+        .selection-box.active {
+            display: block;
+        }
+
+        .info-panel {
+            background: white;
+            padding: 20px;
+            border-radius: 8px;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+        }
+
+        .info-panel h2 {
+            margin-bottom: 10px;
+            font-size: 18px;
+            color: #333;
+        }
+
+        .info-item {
+            margin-bottom: 8px;
+            font-size: 14px;
+        }
+
+        .info-item strong {
+            color: #666;
+        }
+
+        .button-group {
+            margin-top: 15px;
+        }
+
+        button {
+            padding: 8px 16px;
+            margin-right: 10px;
+            border: none;
+            border-radius: 4px;
+            background: #2196f3;
+            color: white;
+            cursor: pointer;
+            font-size: 14px;
+        }
+
+        button:hover {
+            background: #1976d2;
+        }
+
+        button:disabled {
+            background: #ccc;
+            cursor: not-allowed;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>SelectionBox 示例</h1>
+        
+        <div class="selection-container" id="container">
+            <!-- 动态生成的可选择元素 -->
+        </div>
+
+        <div class="info-panel">
+            <h2>选择信息</h2>
+            <div class="info-item">
+                <strong>已选择:</strong> <span id="selected-count">0</span> 个元素
+            </div>
+            <div class="info-item">
+                <strong>冲突状态:</strong> <span id="conflict-status">无冲突</span>
+            </div>
+            <div class="info-item">
+                <strong>已选元素ID:</strong> <span id="selected-ids">-</span>
+            </div>
+            <div class="button-group">
+                <button id="clear-btn">清除选择</button>
+                <button id="toggle-btn">禁用/启用</button>
+            </div>
+        </div>
+    </div>
+
+    <script type="module">
+        // 注意：在实际使用中，你需要将 selectionbox.ts 编译为 JavaScript
+        // 或者使用支持 TypeScript 的构建工具（如 Vite、Webpack 等）
+        
+        // 这里假设你已经编译了代码，或者使用支持 TypeScript 的环境
+        // 如果直接使用，需要先运行 npm run build，然后引入 dist/index.js
+        
+        // 示例：使用编译后的代码
+        // import { SelectionBox } from './dist/index.js';
+        
+        // 为了演示，这里提供一个简化版本的 JavaScript 实现
+        // 实际使用时，请使用编译后的 TypeScript 代码
+        
+        // 生成示例元素
+        const container = document.getElementById('container');
+        const types = ['typeA', 'typeA', 'typeB', 'typeB', 'typeC', 'typeA', 'typeB', 'typeC'];
+        
+        types.forEach((type, index) => {
+            const item = document.createElement('div');
+            item.className = 'item';
+            item.setAttribute('data-id', `item-${index + 1}`);
+            item.setAttribute('data-type', type);
+            item.textContent = `Item ${index + 1} (${type})`;
+            
+            // 随机位置
+            const left = 50 + (index % 4) * 150;
+            const top = 50 + Math.floor(index / 4) * 120;
+            item.style.left = `${left}px`;
+            item.style.top = `${top}px`;
+            
+            container.appendChild(item);
+        });
+
+        // 注意：实际使用时，请使用编译后的 SelectionBox 类
+        // 这里只是演示 HTML 结构
+        
+        // 示例代码（需要实际引入 SelectionBox）：
+        /*
+        import { SelectionBox } from './dist/index.js';
+        
+        const selectionBox = new SelectionBox({
+            container: { element: container },
+            items: '.item',
+            getItemAttribute: async (item) => {
+                return item.element.getAttribute('data-type');
+            },
+            onSelectionChange: (selectedItems) => {
+                document.getElementById('selected-count').textContent = selectedItems.length;
+                const ids = selectedItems.map(item => item.element.getAttribute('data-id')).join(', ');
+                document.getElementById('selected-ids').textContent = ids || '-';
+            },
+            onConflict: (conflictInfo) => {
+                const statusEl = document.getElementById('conflict-status');
+                if (conflictInfo) {
+                    statusEl.textContent = '检测到冲突！';
+                    statusEl.style.color = '#f44336';
+                } else {
+                    statusEl.textContent = '无冲突';
+                    statusEl.style.color = '#4caf50';
+                }
+            }
+        });
+
+        document.getElementById('clear-btn').addEventListener('click', () => {
+            selectionBox.clearSelection();
+        });
+
+        document.getElementById('toggle-btn').addEventListener('click', () => {
+            const enabled = selectionBox.isEnabled();
+            selectionBox.setEnable(!enabled);
+            document.getElementById('toggle-btn').textContent = enabled ? '启用' : '禁用';
+        });
+        */
+    </script>
+</body>
+</html>
+

@@ -1,0 +1,25 @@
+# Development files
+*.log
+.DS_Store
+node_modules/
+
+# IDE files
+.vscode/
+.idea/
+*.swp
+*.swo
+*~
+
+# Build artifacts (keep dist/ for published package)
+build/
+*.tsbuildinfo
+
+# Test files
+*.test.ts
+*.spec.ts
+__tests__/
+
+# Config files
+tsconfig.json
+.eslintrc*
+.prettierrc*
